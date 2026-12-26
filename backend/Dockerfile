@@ -1,4 +1,4 @@
-FROM php:8.3-apache
+FROM php:8.4-apache
 
 # Install system dependencies and PHP extensions
 RUN apt-get update && apt-get install -y \
@@ -32,23 +32,23 @@ RUN sed -ri 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' \
     /etc/apache2/sites-available/000-default.conf \
     /etc/apache2/apache2.conf
 
-# Configure Apache port for Render
+# Configure Apache to use Render port
 RUN sed -ri 's/Listen 80/Listen 10000/' /etc/apache2/ports.conf \
     && sed -ri 's/:80/:10000/' /etc/apache2/sites-available/000-default.conf
 
 WORKDIR /var/www/html
 
-# Copy Laravel application
+# Copy Laravel backend
 COPY . .
 
-# Install PHP dependencies
+# Install Composer dependencies
 RUN composer install \
     --no-dev \
     --optimize-autoloader \
     --no-interaction \
     --prefer-dist
 
-# Prepare Laravel writable directories
+# Prepare Laravel directories and permissions
 RUN mkdir -p \
     storage/framework/cache/data \
     storage/framework/sessions \
