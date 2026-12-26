@@ -1,147 +1,32 @@
-# Eneba-Inspired Digital Games Marketplace
+# React + TypeScript + Vite
 
-A full-stack marketplace prototype built with **React + TypeScript** and **Laravel 13**, backed by SQLite for local development. It demonstrates a digital-games storefront, product discovery, customer accounts, checkout and order management, simulated payment, demo digital-key generation, and an administrator area.
+This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
-> **Project status:** academic/internship prototype. Payment is simulated, generated keys are demo values, and seller comparisons are sample UI data rather than a real multi-vendor marketplace. Do not use this project to process real payments or distribute real licence keys.
+Currently, two official plugins are available:
 
-## Features
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
 
-- Product catalogue backed by the Laravel REST API.
-- Search across product names, categories and descriptions in the frontend.
-- Category, platform and region filters; price/name/date sorting.
-- Product details, stock information and cart management.
-- Checkout with server-side price calculation and stock validation.
-- Transactional order creation and stock reservation.
-- Customer registration, login, logout and protected order history using Laravel Sanctum tokens.
-- Simulated payment outcomes and demo digital-key generation.
-- Administrator login and protected product/order management.
-- Product availability metadata for platforms and regions.
-- Responsive marketplace interface.
+## React Compiler
 
-## Technology
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
 
-| Layer | Technology |
-|---|---|
-| Frontend | React 19, TypeScript, Vite 8 |
-| Backend | PHP 8.3+ / Laravel 13 |
-| Authentication | Laravel Sanctum |
-| Database | SQLite (local development) |
-| API | Laravel REST API |
+## Expanding the Oxlint configuration
 
-## Repository layout
+If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
 
-```text
-Eneba-Internship/
-├── backend/       # Laravel API, models, migrations, seeders and tests
-├── frontend/      # React + TypeScript client
-├── docs/          # Project and technical documentation
-└── README.md
+```json
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "oxc"],
+  "options": {
+    "typeAware": true
+  },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/only-export-components": ["warn", { "allowConstantExport": true }]
+  }
+}
 ```
 
-## Local setup
-
-### Requirements
-
-- PHP 8.3 or newer
-- Composer
-- Node.js and npm
-- A browser
-
-### 1. Backend
-
-Open a terminal:
-
-```bash
-cd backend
-composer install
-```
-
-Create your local environment file and application key:
-
-**Windows PowerShell**
-```powershell
-Copy-Item .env.example .env
-php artisan key:generate
-New-Item -ItemType File -Force database/database.sqlite
-```
-
-**macOS / Linux**
-```bash
-cp .env.example .env
-php artisan key:generate
-touch database/database.sqlite
-```
-
-Ensure the following setting is present in `backend/.env`:
-
-```env
-DB_CONNECTION=sqlite
-```
-
-Run migrations and seed the marketplace filter data:
-
-```bash
-php artisan migrate
-php artisan db:seed
-php artisan serve
-```
-
-The API will normally be available at `http://127.0.0.1:8000`.
-
-### 2. Frontend
-
-In a second terminal:
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Vite normally serves the application at `http://localhost:5173`.
-
-The current frontend source uses the local API address `http://127.0.0.1:8000`. For deployment, configure the API base URL through an environment variable and set the backend CORS configuration to allow the deployed frontend origin.
-
-## Useful commands
-
-Backend:
-
-```bash
-cd backend
-php artisan route:list --path=api
-php artisan test
-```
-
-Frontend:
-
-```bash
-cd frontend
-npm run build
-npm run lint
-```
-
-## Documentation
-
-See [docs/](docs/README.md) for:
-
-- [Project overview](docs/PROJECT_OVERVIEW.md)
-- [System architecture](docs/SYSTEM_ARCHITECTURE.md)
-- [Installation guide](docs/INSTALLATION_GUIDE.md)
-- [API documentation](docs/API_DOCUMENTATION.md)
-- [Database design](docs/DATABASE_DESIGN.md)
-- [User guide](docs/USER_GUIDE.md)
-- [Testing guide](docs/TESTING.md)
-- [Deployment guide](docs/DEPLOYMENT_GUIDE.md)
-- [Known limitations](docs/LIMITATIONS.md)
-
-## Security and data notes
-
-- Never commit `.env`, database files, access tokens, passwords, or production credentials.
-- Use `.env.example` as a template only; keep secrets in local environment variables or the hosting provider's secret settings.
-- Change any development administrator password before sharing or deploying the project.
-- The checkout/payment flow is a demonstration, not a PCI-compliant payment integration.
-- Demo digital keys are generated by the application and are not genuine retailer-issued licences.
-
-## License
-
-No separate project licence has been declared. Add a licence file before permitting reuse or redistribution.
+See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
