@@ -1,3 +1,4 @@
+
 FROM php:8.4-apache
 
 # Install system dependencies and PHP extensions
@@ -25,24 +26,48 @@ RUN apt-get update && apt-get install -y \
 # Install Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-# Configure Apache document root for Laravel
-ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
-
-RUN sed -ri 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' \
+# Configure Apache document root directly
+RUN sed -ri 's!/var/www/html!/var/www/html/public!g' \
     /etc/apache2/sites-available/000-default.conf \
     /etc/apache2/apache2.conf
 
-# Configure Apache to listen on Render's port 10000
+# Configure Apache to listen on Render port 10000
 RUN sed -ri 's/Listen 80/Listen 10000/' /etc/apache2/ports.conf \
     && sed -ri 's/:80/:10000/' /etc/apache2/sites-available/000-default.conf
 
-# Set Laravel working directory
 WORKDIR /var/www/html
 
-# Copy backend application files
+# Copy Laravel backend
 COPY . .
 
-# Create Laravel directories BEFORE Composer runs
+# Create Laravel rewrite rules
+RUN printf '%s\n' \
+'<IfModule mod_rewrite.c>' \
+'    <IfModule mod_negotiation.c>' \
+'        Options -MultiViews -Indexes' \
+'    </IfModule>' \
+'    RewriteEngine On' \
+'    RewriteCond %{HTTP:Authorization} .' \
+'    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]' \
+'    RewriteCond %{HTTP:X-XSRF-TOKEN} .' \
+'    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-TOKEN}]' \
+'    RewriteCond %{REQUEST_FILENAME} !-d' \
+'    RewriteCond %{REQUEST_URI} (.+)/$' \
+'    RewriteRule ^ %1 [L,R=301]' \
+'    RewriteCond %{REQUEST_FILENAME} !-d' \
+'    RewriteCond %{REQUEST_FILENAME} !-f' \
+'    RewriteRule ^ index.php [L]' \
+'</IfModule>' \
+> public/.htaccess
+
+# Ensure Apache can use the Laravel public directory
+RUN printf '<Directory /var/www/html/public>\n\
+    AllowOverride All\n\
+    Require all granted\n\
+</Directory>\n' > /etc/apache2/conf-available/laravel.conf \
+    && a2enconf laravel
+
+# Create required Laravel directories before Composer
 RUN mkdir -p \
     bootstrap/cache \
     storage/framework/cache/data \
@@ -51,14 +76,14 @@ RUN mkdir -p \
     storage/logs \
     && chmod -R 775 bootstrap/cache storage
 
-# Install production Composer dependencies
+# Install production dependencies
 RUN composer install \
     --no-dev \
     --optimize-autoloader \
     --no-interaction \
     --prefer-dist
 
-# Set Laravel storage permissions
+# Set Laravel permissions
 RUN chown -R www-data:www-data \
     /var/www/html/storage \
     /var/www/html/bootstrap/cache \
@@ -66,15 +91,6 @@ RUN chown -R www-data:www-data \
     /var/www/html/storage \
     /var/www/html/bootstrap/cache
 
-# Allow Apache to access Laravel public directory
-RUN printf '<Directory /var/www/html/public>\n\
-    AllowOverride All\n\
-    Require all granted\n\
-</Directory>\n' > /etc/apache2/conf-available/laravel.conf \
-    && a2enconf laravel
-
-# Expose Render port
 EXPOSE 10000
 
-# Start Apache
 CMD ["apache2-foreground"]
