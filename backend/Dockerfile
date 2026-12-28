@@ -37,7 +37,6 @@ COPY --from=dependencies /app /app
 
 COPY Caddyfile /etc/frankenphp/Caddyfile
 
-# Remove the inherited Linux capability causing startup problems
 RUN setcap -r /usr/local/bin/frankenphp \
     && chown -R www-data:www-data /config/caddy /data/caddy
 
@@ -49,4 +48,4 @@ ENV PORT=80 \
     SESSION_DRIVER=array \
     QUEUE_CONNECTION=sync
 
-CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]
+CMD ["sh", "-c", "php artisan migrate --force && exec frankenphp run --config /etc/frankenphp/Caddyfile"]
